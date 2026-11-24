@@ -1,0 +1,9 @@
+# Rebuilt inside the image, and large.
+node_modules
+.next
+
+# Secrets never enter the build context.
+.env*
+
+.git
+.superpowers

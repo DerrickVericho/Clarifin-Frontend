@@ -36,6 +36,7 @@ npm run typecheck    # generate route types, then tsc
 npm run lint         # Biome: lint and format check
 npm test             # Vitest, single run
 npm run build        # pre-rendered / plus an SPA fallback, in build/client
+docker compose up -d --build   # production container behind the backend's Nginx on :8080; start ../Clarifin's Compose first
 ```
 
 | Here | Backend equivalent |
