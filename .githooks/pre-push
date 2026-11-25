@@ -1,0 +1,8 @@
+#!/bin/sh
+# Run the same checks as CI before anything leaves this machine.
+set -e
+
+npm run typecheck
+npm run lint
+npm test
+npm run build
