@@ -19,6 +19,7 @@ here, and its closest backend equivalent. Keep that explanation out of code comm
 | `PLAN.md` | Phases, decisions, and what is done. Local only: git-ignored, like `docs/superpowers/` |
 | `../Clarifin/docs/API.md` | The HTTP contract: endpoints, auth, CSRF, error envelope. Wins over anything here |
 | `src/api/schema.d.ts` | Generated from the backend's OpenAPI; never edited by hand |
+| `docs/DESIGN.md` | Visual tokens, components and layout rules. Components use its tokens, never a hex value |
 
 All project documents and agent rules, including this file, are working agreements. They change
 when context and needs justify it. Update them alongside the code; never let code and documents
@@ -108,9 +109,9 @@ then its file starts with `"use client"`, kept as deep in the tree as possible.
    renders as text or through a sanitising Markdown renderer.
 6. **Accessibility is part of done.** Semantic elements (`<button>` acts, `<a>` navigates, every
    input has a `<label>`), everything reachable by keyboard with a visible focus ring, and
-   `prefers-reduced-motion` respected, the 3D scene included.
-7. **Heavy code loads lazily.** three.js and the 3D scene load only on the landing page, after the
-   text has painted, with a static fallback.
+   `prefers-reduced-motion` respected by every animation.
+7. **Heavy code loads lazily.** A heavy library (a 3D scene, a chart library) loads only on the
+   page that uses it, after the text has painted, with a static fallback.
 8. **No secrets in the bundle.** Every `NEXT_PUBLIC_*` variable is inlined into the bundle at build
    time and ships to every visitor. The Sentry DSN is public by design; the Sentry auth token is a
    build secret and never `NEXT_PUBLIC_*`.

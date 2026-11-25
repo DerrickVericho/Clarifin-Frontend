@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Source_Serif_4 } from "next/font/google";
+
+import { SiteHeader } from "@/ui/site-header";
 import "./globals.css";
 
 const sourceSerif = Source_Serif_4({
@@ -18,11 +20,24 @@ export const metadata: Metadata = {
   description: "Equity research reports built from IDX XBRL filings.",
 };
 
-// Wraps every page in the HTML document shell.
+// Applies a saved light or dark choice before the first paint; ThemeToggle writes it.
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+
+// Wraps every page in the HTML document shell and the site header.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sourceSerif.variable} ${inter.variable}`}>
+    // The theme script changes data-theme before React hydrates.
+    <html
+      lang="en"
+      className={`${sourceSerif.variable} ${inter.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* A plain script runs while the HTML is parsed; next/script would run it after hydration. */}
+        <script>{THEME_SCRIPT}</script>
+      </head>
       <body className="bg-canvas text-ink font-sans antialiased">
+        <SiteHeader />
         {children}
       </body>
     </html>
