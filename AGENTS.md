@@ -18,7 +18,7 @@ here, and its closest backend equivalent. Keep that explanation out of code comm
 |---|---|
 | `PLAN.md` | Phases, decisions, and what is done. Local only: git-ignored, like `docs/superpowers/` |
 | `../Clarifin/docs/API.md` | The HTTP contract: endpoints, auth, CSRF, error envelope. Wins over anything here |
-| `app/api/schema.d.ts` | Generated from the backend's OpenAPI; never edited by hand |
+| `src/api/schema.d.ts` | Generated from the backend's OpenAPI; never edited by hand |
 
 All project documents and agent rules, including this file, are working agreements. They change
 when context and needs justify it. Update them alongside the code; never let code and documents
@@ -26,16 +26,17 @@ silently diverge.
 
 ## Commands
 
-The scripts are created in Phase 0 of `PLAN.md`.
-
 ```bash
 npm ci               # install exactly what package-lock.json pins
-npm run dev          # dev server on http://localhost:5173; /api is proxied to Nginx on :8080
-npm run gen:api      # regenerate app/api/schema.d.ts from the running backend's OpenAPI
-npm run typecheck    # generate route types, then tsc
+git config core.hooksPath .githooks   # once per clone: run typecheck, lint, test and build before each push
+npm run dev          # dev server on http://localhost:5173; /api is rewritten to Nginx on :8080 in development only
+npm run gen:api      # regenerate src/api/schema.d.ts from the running backend's OpenAPI (arrives in Phase 2)
+npm run typecheck    # generate route types (next typegen), then tsc
 npm run lint         # Biome: lint and format check
+npm run format       # Biome: rewrite formatting
 npm test             # Vitest, single run
-npm run build        # pre-rendered / plus an SPA fallback, in build/client
+npm run build        # standalone Node server in .next/standalone; pages that read no request data are prerendered
+docker compose up -d --build   # production container behind the backend's Nginx on :8080; start ../Clarifin's Compose first
 ```
 
 | Here | Backend equivalent |
@@ -57,7 +58,7 @@ path to this app.
    a readable cookie.
 3. **Sign-in is a page navigation**: a plain link to `/api/v1/auth/google/login`, never `fetch`.
    A refused sign-in comes back to `/?login=failed`.
-4. **Every write sends `X-Clarifin-CSRF: 1`.** Only `app/api/client.ts` adds it, and nothing else
+4. **Every write sends `X-Clarifin-CSRF: 1`.** Only `src/api/client.ts` adds it, and nothing else
    calls `fetch` directly.
 5. **`GET /api/v1/auth/me` is the only source of who is signed in.** There, 401 means signed out,
    not an error. On any other endpoint, 401 means the session ended: offer sign-in again.
@@ -73,17 +74,23 @@ path to this app.
 ## Structure
 
 ```
-app/
-  root.tsx        HTML shell, providers, top-level error boundary
-  routes.ts       every URL the app serves, in one table
-  routes/         one module per page: reads the URL, composes features; no fetch calls
-  features/<x>/   components and hooks of one feature (auth, upload, landing)
-  api/            client.ts, generated schema.d.ts, one module per backend feature
-  ui/             presentational components shared across features; no API calls
+src/
+  app/                        routes only: layouts, pages, error, loading and not-found files; no fetch calls
+  features/<x>/               components and hooks of one feature (auth, upload, landing)
+  api/                        client.ts, generated schema.d.ts, one module per backend feature
+  ui/                         presentational components shared across features; no API calls
+  instrumentation.ts          Sentry on the server: register() and onRequestError
+  instrumentation-client.ts   Sentry in the browser
+  sentry-options.ts           the Sentry options both share
 ```
 
-Imports flow one way: `routes → features → api, ui`. `ui` imports neither `features` nor `api`,
+Imports flow one way: `app → features → api, ui`. `ui` imports neither `features` nor `api`,
 and `api` imports no components. Start a feature folder when the feature's second file appears.
+`api/` stays outside `src/app/`, where a folder named `api` would read as the `/api` path Nginx
+owns.
+
+A component is a Server Component unless it needs state, effects, event handlers or browser APIs;
+then its file starts with `"use client"`, kept as deep in the tree as possible.
 
 ## Code rules
 
@@ -104,8 +111,9 @@ and `api` imports no components. Start a feature folder when the feature's secon
    `prefers-reduced-motion` respected, the 3D scene included.
 7. **Heavy code loads lazily.** three.js and the 3D scene load only on the landing page, after the
    text has painted, with a static fallback.
-8. **No secrets in the bundle.** Every `VITE_*` variable ships to every visitor. This app needs no
-   secret.
+8. **No secrets in the bundle.** Every `NEXT_PUBLIC_*` variable is inlined into the bundle at build
+   time and ships to every visitor. The Sentry DSN is public by design; the Sentry auth token is a
+   build secret and never `NEXT_PUBLIC_*`.
 9. **One-line comment on every exported function**, saying its task. Design reasoning goes in
    `PLAN.md`.
 10. **Minimal and cohesive.** No abstraction, wrapper or file without a current need. Use blank
@@ -118,6 +126,8 @@ and `api` imports no components. Start a feature folder when the feature's secon
 - A test sits next to the file it tests (`page.test.tsx` beside `page.tsx`). Next.js only routes
   its special file names, so test files never become pages or enter the build. Browser
   end-to-end tests, when Playwright arrives, go in a top-level `e2e/` folder.
+- Vitest cannot render async Server Components; keep Server Components synchronous and data-free
+  until Playwright arrives (PLAN Phase 6).
 - Mock the network at the HTTP boundary with MSW, typing payloads with the generated schema.
   Never mock this app's own modules.
 - Every behaviour has a test: each state a component renders (loading, success, each error code
@@ -128,7 +138,7 @@ and `api` imports no components. Start a feature folder when the feature's secon
 
 - Conventional Commits: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`.
 - Commit each completed step. Never commit on `main`.
-- Never commit `.env` or any secret. `app/api/schema.d.ts` is committed, so a build never needs a
+- Never commit `.env` or any secret. `src/api/schema.d.ts` is committed, so a build never needs a
   running backend.
 
 ## Definition of done
@@ -147,8 +157,18 @@ fixing errors, refactoring that keeps behaviour unchanged.
   approved.
 - Anything that needs a backend contract change, or code that disagrees with
   `../Clarifin/docs/API.md`.
-- Changing how `app/api/client.ts` handles credentials, CSRF or errors.
+- Changing how `src/api/client.ts` handles credentials, CSRF or errors.
 - Irreversible or outward-facing actions: `git commit`, `git push`, editing the backend repository.
 
-**Never:** commit secrets, keep a credential in browser storage, or edit `app/api/schema.d.ts`
+**Never:** commit secrets, keep a credential in browser storage, or edit `src/api/schema.d.ts`
 by hand.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

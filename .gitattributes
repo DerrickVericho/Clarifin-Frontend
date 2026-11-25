@@ -1,0 +1,2 @@
+# A CRLF checkout would break the hook's shebang on Windows.
+.githooks/* text eol=lf

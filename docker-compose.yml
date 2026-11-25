@@ -1,0 +1,26 @@
+name: clarifin-frontend
+
+services:
+  frontend:
+    build: .
+    image: clarifin-frontend:local
+    container_name: clarifin-frontend
+    restart: unless-stopped
+    init: true
+
+    # Same json-file settings as the backend's services, so the log pipeline treats them alike.
+    logging:
+      driver: json-file
+      options:
+        tag: "{{.Name}}"
+        max-size: "5m"
+        max-file: "3"
+
+    # Nginx reaches this container by its service name, frontend, on port 80.
+    networks:
+      - edge
+
+networks:
+  edge:
+    name: clarifin-edge
+    external: true
