@@ -1,5 +1,17 @@
 import type { Metadata } from "next";
+import { Inter, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
+
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-source-serif",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+});
 
 export const metadata: Metadata = {
   title: "Clarifin",
@@ -9,8 +21,8 @@ export const metadata: Metadata = {
 // Wraps every page in the HTML document shell.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
-      <body className="bg-white text-gray-950 dark:bg-gray-950 dark:text-gray-50">
+    <html lang="en" className={`${sourceSerif.variable} ${inter.variable}`}>
+      <body className="bg-canvas text-ink font-sans antialiased">
         {children}
       </body>
     </html>
