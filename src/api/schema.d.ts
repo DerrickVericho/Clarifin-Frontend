@@ -73,7 +73,7 @@ export interface paths {
         };
         /**
          * Google Login
-         * @description Send the browser to Google to sign in.
+         * @description Send the browser to Google to sign in, remembering where to return.
          */
         get: operations["google_login_v1_auth_google_login_get"];
         put?: never;
@@ -93,7 +93,7 @@ export interface paths {
         };
         /**
          * Google Callback
-         * @description Sign the Google account in (signing it up if new), set the cookie and go home.
+         * @description Sign the Google account in (signing it up if new), set the cookie and go back.
          */
         get: operations["google_callback_v1_auth_google_callback_get"];
         put?: never;
@@ -194,6 +194,11 @@ export interface components {
             /** Quarter */
             quarter: number;
         };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /**
          * IngestResult
          * @description Committed filing summary, also returned for duplicate uploads.
@@ -226,6 +231,8 @@ export interface components {
             /** Email */
             email: string;
             role: components["schemas"]["AccessRole"];
+            /** Picture */
+            picture: string | null;
         };
         /**
          * StoredCounts
@@ -248,6 +255,19 @@ export interface components {
             field: string;
             /** Message */
             message: string;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
     };
     responses: never;
@@ -398,7 +418,9 @@ export interface operations {
     };
     google_login_v1_auth_google_login_get: {
         parameters: {
-            query?: never;
+            query?: {
+                next?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -411,6 +433,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

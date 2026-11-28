@@ -15,6 +15,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 
+import { SignInLink } from "@/features/auth/sign-in-link";
 import { TiltCard } from "@/ui/tilt-card";
 
 const STEPS = [
@@ -122,12 +123,11 @@ export default function Home() {
             each number they write, so the report traces back to the source.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <a
-              href="/api/v1/auth/google/login"
+            <SignInLink
               className={`rounded-full bg-ink px-5 py-3 text-on-ink ${FOCUS_RING}`}
             >
               Sign in with Google
-            </a>
+            </SignInLink>
             <a
               href="#how-it-works"
               className={`rounded-full border border-ink px-5 py-3 ${FOCUS_RING}`}

@@ -26,5 +26,10 @@ export function logout(): Promise<void> {
 
 // Read the signed-in user from the cache every component shares.
 export function useMe() {
-  return useQuery({ queryKey: meKey, queryFn: getMe });
+  return useQuery({
+    queryKey: meKey,
+    queryFn: getMe,
+    // Otherwise the sign-in link shown after a failed /me refetches on mount and loops back to the placeholder.
+    retryOnMount: false,
+  });
 }

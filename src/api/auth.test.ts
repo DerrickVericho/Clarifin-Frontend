@@ -5,7 +5,11 @@ import { getMe, logout, type SignedInUser } from "./auth";
 import { ApiError } from "./client";
 import { errorResponse, server } from "./mock-server";
 
-const USER: SignedInUser = { email: "analyst@example.com", role: "uploader" };
+const USER: SignedInUser = {
+  email: "analyst@example.com",
+  role: "uploader",
+  picture: null,
+};
 
 it("returns the signed-in user", async () => {
   server.use(http.get("/api/v1/auth/me", () => HttpResponse.json(USER)));
