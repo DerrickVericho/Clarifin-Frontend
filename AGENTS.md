@@ -152,6 +152,14 @@ then its file starts with `"use client"`, kept as deep in the tree as possible.
 
 ## Working as an agent
 
+**Tick plans as work lands.** A plan in `docs/superpowers/plans/` lists its tasks under
+Progress and each task's steps as `- [ ]`. Tick a step (`- [x]`) in the same turn its result is
+confirmed: the test failed or passed as the step says, the command printed what it should. Never
+tick in a batch at the end, and never tick a step that was skipped, failed or only partly done;
+leave it open and say why. A step the owner does (review, commit, a check in their own browser)
+is ticked when the owner confirms it. A task is ticked under Progress once every step under it
+is.
+
 **Proceed without asking:** writing and editing code and tests, running the commands above,
 fixing errors, refactoring that keeps behaviour unchanged.
 

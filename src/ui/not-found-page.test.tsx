@@ -1,10 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 
-import NotFound from "./not-found";
+import { NotFoundPage } from "./not-found-page";
 
 it("says the page does not exist and links home", () => {
-  render(<NotFound />);
+  render(<NotFoundPage />);
 
   expect(screen.getByRole("heading", { name: "Page not found" })).toBeDefined();
   expect(
