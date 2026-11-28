@@ -3,6 +3,7 @@ import { Inter, Source_Serif_4 } from "next/font/google";
 
 import { SiteHeader } from "@/ui/site-header";
 import "./globals.css";
+import { Providers } from "./providers";
 
 const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
@@ -37,8 +38,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script>{THEME_SCRIPT}</script>
       </head>
       <body className="bg-canvas text-ink font-sans antialiased">
-        <SiteHeader />
-        {children}
+        <Providers>
+          <SiteHeader />
+          {children}
+        </Providers>
       </body>
     </html>
   );
