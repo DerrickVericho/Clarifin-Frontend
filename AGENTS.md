@@ -19,6 +19,7 @@ here, and its closest backend equivalent. Keep that explanation out of code comm
 | `PLAN.md` | Phases, decisions, and what is done. Local only: git-ignored, like `docs/superpowers/` |
 | `../Clarifin/docs/API.md` | The HTTP contract: endpoints, auth, CSRF, error envelope. Wins over anything here |
 | `src/api/schema.d.ts` | Generated from the backend's OpenAPI; never edited by hand |
+| `docs/DESIGN.md` | Visual tokens, components and layout rules. Components use its tokens, never a hex value |
 
 All project documents and agent rules, including this file, are working agreements. They change
 when context and needs justify it. Update them alongside the code; never let code and documents
@@ -30,7 +31,7 @@ silently diverge.
 npm ci               # install exactly what package-lock.json pins
 git config core.hooksPath .githooks   # once per clone: run typecheck, lint, test and build before each push
 npm run dev          # dev server on http://localhost:5173; /api is rewritten to Nginx on :8080 in development only
-npm run gen:api      # regenerate src/api/schema.d.ts from the running backend's OpenAPI (arrives in Phase 2)
+npm run gen:api      # regenerate src/api/schema.d.ts from the backend's OpenAPI on :8080; rebuild its container first
 npm run typecheck    # generate route types (next typegen), then tsc
 npm run lint         # Biome: lint and format check
 npm run format       # Biome: rewrite formatting
@@ -56,8 +57,10 @@ path to this app.
 2. **The session cookie is invisible.** It is `HttpOnly`. JavaScript never reads, stores or
    forwards a credential, and nothing auth-related goes into `localStorage`, `sessionStorage` or
    a readable cookie.
-3. **Sign-in is a page navigation**: a plain link to `/api/v1/auth/google/login`, never `fetch`.
-   A refused sign-in comes back to `/?login=failed`.
+3. **Sign-in is a page navigation**: a plain link to
+   `/api/v1/auth/google/login?next=<current path>`, never `fetch`. The backend returns to that
+   path after sign-in, or to `/` when it is not a safe path on this site. A refused sign-in comes
+   back to `/?login=failed`.
 4. **Every write sends `X-Clarifin-CSRF: 1`.** Only `src/api/client.ts` adds it, and nothing else
    calls `fetch` directly.
 5. **`GET /api/v1/auth/me` is the only source of who is signed in.** There, 401 means signed out,
@@ -77,6 +80,7 @@ path to this app.
 src/
   app/                        routes only: layouts, pages, error, loading and not-found files; no fetch calls
   features/<x>/               components and hooks of one feature (auth, upload, landing)
+    auth/                     sign-in link, the header's account corner, the failed sign-in notice
   api/                        client.ts, generated schema.d.ts, one module per backend feature
   ui/                         presentational components shared across features; no API calls
   instrumentation.ts          Sentry on the server: register() and onRequestError
@@ -108,9 +112,9 @@ then its file starts with `"use client"`, kept as deep in the tree as possible.
    renders as text or through a sanitising Markdown renderer.
 6. **Accessibility is part of done.** Semantic elements (`<button>` acts, `<a>` navigates, every
    input has a `<label>`), everything reachable by keyboard with a visible focus ring, and
-   `prefers-reduced-motion` respected, the 3D scene included.
-7. **Heavy code loads lazily.** three.js and the 3D scene load only on the landing page, after the
-   text has painted, with a static fallback.
+   `prefers-reduced-motion` respected by every animation.
+7. **Heavy code loads lazily.** A heavy library (a 3D scene, a chart library) loads only on the
+   page that uses it, after the text has painted, with a static fallback.
 8. **No secrets in the bundle.** Every `NEXT_PUBLIC_*` variable is inlined into the bundle at build
    time and ships to every visitor. The Sentry DSN is public by design; the Sentry auth token is a
    build secret and never `NEXT_PUBLIC_*`.

@@ -3,27 +3,23 @@
 :root {
   color-scheme: light dark;
 
-  --canvas: #ffffff;
-  --fog: #fafafb;
-  --mist: #f2f2f3;
-  --line: #ececec;
-  --ink: #17191c;
-  --on-ink: #ffffff;
-  --muted: #666a74;
-  --accent: #fbe1d1;
-  --on-accent: #5d2a1a;
+  --canvas: light-dark(#ffffff, #111214);
+  --fog: light-dark(#fafafb, #16171a);
+  --mist: light-dark(#f2f2f3, #1d1e22);
+  --line: light-dark(#ececec, #2a2b30);
+  --ink: light-dark(#17191c, #ececed);
+  --on-ink: light-dark(#ffffff, #111214);
+  --muted: light-dark(#666a74, #9a9ea8);
+  --accent: light-dark(#fbe1d1, #3a2219);
+  --on-accent: light-dark(#5d2a1a, #fbe1d1);
+}
 
-  @variant dark {
-    --canvas: #111214;
-    --fog: #16171a;
-    --mist: #1d1e22;
-    --line: #2a2b30;
-    --ink: #ececed;
-    --on-ink: #111214;
-    --muted: #9a9ea8;
-    --accent: #3a2219;
-    --on-accent: #fbe1d1;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -68,4 +64,69 @@
 
   --container-page: 75rem;
   --radius-artifact: 1.25rem;
+}
+
+/* How it works: each step lights up in turn, then the wave fades. */
+@keyframes step-light {
+  0%,
+  78%,
+  100% {
+    background-color: var(--mist);
+    color: var(--muted);
+    translate: 0 0;
+  }
+  8%,
+  62% {
+    background-color: var(--accent);
+    color: var(--on-accent);
+    translate: 0 -4px;
+  }
+}
+
+@keyframes step-progress {
+  0% {
+    scale: 0 1;
+    opacity: 1;
+  }
+  50%,
+  62% {
+    scale: 1 1;
+    opacity: 1;
+  }
+  75%,
+  100% {
+    scale: 1 1;
+    opacity: 0;
+  }
+}
+
+/* Report cards rise and turn upright as they scroll into view. */
+@keyframes card-in {
+  from {
+    opacity: 0;
+    translate: 0 2.5rem;
+    rotate: x -35deg;
+  }
+}
+
+@utility step-light {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: step-light 6s ease-in-out infinite;
+  }
+}
+
+@utility step-progress {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: step-progress 6s ease-in-out infinite;
+  }
+}
+
+@utility card-in {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: card-in cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
 }

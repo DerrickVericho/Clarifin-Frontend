@@ -1,7 +1,7 @@
 # Clarifin — Design System
 > serif analytics on warm paper
 
-**Theme:** light and dark, following the visitor's system setting (`prefers-color-scheme`). No toggle yet.
+**Theme:** System, Light or Dark. System follows `prefers-color-scheme`. The header's theme switch cycles System → Light → Dark; Light or Dark is saved in `localStorage` as `theme` and set as `data-theme` on `<html>` by an inline script before the first paint, so the page never flashes the wrong theme.
 
 Adapted from a style reference of Steep's marketing site. Measurements are normalized; roles and recommendations are interpreted. The dark palette, the accessibility rules and the responsive rules are Clarifin's own.
 
@@ -87,7 +87,7 @@ The base unit is 4px, which is Tailwind's own spacing unit, so Tailwind's defaul
 ### Pill Button — Filled
 **Role:** Primary call to action (Sign in with Google)
 
-`bg-ink text-on-ink rounded-full`, padding 12px 20px, Inter 16px weight 400. No shadow. It reads as a solid lozenge: near-black in light mode, near-white in dark mode.
+`bg-ink text-on-ink rounded-full`, padding 12px 20px, Inter 16px weight 400. No shadow. It reads as a solid lozenge: near-black in light mode, near-white in dark mode. In the header it is the small size: `px-4 py-2 text-sm`.
 
 ### Pill Button — Ghost
 **Role:** Secondary action beside a filled primary, when the page has one
@@ -129,12 +129,52 @@ Artifact surface, the figure in Inter 20px weight 500 `text-ink`, its label in `
 
 No background, no border, `text-caption text-muted`. Typographic, not a badge.
 
+### Icon Button
+**Role:** An action shown only as an icon (the theme switch)
+
+`size-10 rounded-full text-ink hover:bg-mist`, the icon at `size-5`. Its `aria-label` names the action and the current state ("Switch theme (current: dark)").
+
+### Account Corner
+**Role:** The right end of the header: who is signed in
+
+Three states, in the same spot:
+
+- **Checking:** while `/me` loads, a `bg-mist` pill the size of the Sign in pill (`h-9 w-20`), named "Checking sign-in" for screen readers. A signed-in person never sees "Sign in" flash.
+- **Signed out**, or `/me` failed: the small filled pill "Sign in".
+- **Signed in:** a small ghost pill "Sign out", then the person's Google profile photo on the far right, 32px and fully round. Without a photo, or when it fails to load, the Lucide `CircleUser` icon takes its place. The email and the role never show on screen; the email is only in the photo's accessible name ("Signed in as …").
+
+If sign-out fails, a caption opens below the header's right edge: `rounded-2xl border border-line bg-canvas p-3 text-caption`, `role="alert"`.
+
+### Notice
+**Role:** A message about something that just happened, at the top of the page (a refused sign-in)
+
+`rounded-2xl border border-line bg-fog px-4 py-3`, `role="alert"`, the text left and a small "Dismiss" text button right. Dismissing hides it for this visit and leaves the URL as it is.
+
+### Status Page
+**Role:** The error and not-found pages
+
+Laid out like a short hero: a centered `h1`, one `text-body-lg text-muted` sentence, and one filled pill ("Try again" or "Back to the home page").
+
 ## Accessibility
 
 - Every interactive element shows a focus ring on keyboard focus: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink`.
 - Text pairs meet WCAG AA in both themes (see Contrast).
-- Motion, when any arrives, respects `prefers-reduced-motion`.
-- Decorative graphics carry `aria-hidden="true"`.
+- Every animation is off under `prefers-reduced-motion: reduce` (see Motion).
+- Decorative graphics carry `aria-hidden="true"`; Lucide icons get it by default.
+
+## Icons
+
+Lucide (`lucide-react`), outline only, `strokeWidth={1.5}`. `size-5` inside buttons, `size-6` to `size-8` on cards and callouts. An icon that carries meaning on its own gets `role="img"` and an `aria-label`.
+
+## Motion
+
+Motion explains structure; it never decorates. All of it lives in `globals.css` as `@utility` classes wrapped in `@media (prefers-reduced-motion: no-preference)`, so reduced motion turns it off without extra code.
+
+| Name | Where | What it does |
+|---|---|---|
+| Step wave (`step-light`, `step-progress`) | How it works | The six steps light up in turn (`accent` surface, lifted 4px) on a 6s loop, with a progress bar that fills and fades. Each step starts 0.5s after the previous one. |
+| Scroll-in cards (`card-in`) | What's in a report | Cards rise and turn upright as they scroll into view, driven by `animation-timeline: view()`. Browsers without scroll timelines show them still. |
+| Hover tilt (`TiltCard`) | Report cards | A card leans toward the mouse, at most 10°, and settles on leave. Mouse only: touch and reduced motion keep it still. |
 
 ## Do's and Don'ts
 
@@ -167,15 +207,15 @@ No background, no border, `text-caption text-muted`. Typographic, not a badge.
 
 ## Imagery
 
-Product-first, not lifestyle: floating fragments of Clarifin's own screens around editorial headlines. No photography, no illustration, no abstract graphics. Whether a 3D hero scene joins this system is decided once the first UI exists; until then the hero is text only.
+Product-first, not lifestyle: floating fragments of Clarifin's own screens around editorial headlines. No photography, no illustration, no abstract graphics. The one photograph is the signed-in person's own Google profile photo in the Account Corner. Whether a 3D hero scene joins this system is decided once the first UI exists; until then the hero is text only.
 
 ## Layout
 
-The page is a centered column, at most 1200px wide, with 24px side padding (16px on phones). The hero is a centered oversized serif headline with a subhead and the call-to-action pill. Sections alternate between `canvas` and `fog` to create rhythm without strong contrast. Feature sections use a two-column layout from `md` and one column below it. Navigation is a single transparent top bar with the logo left and the sign-in action right. Nothing scrolls sideways at 375px.
+The page is a centered column, at most 1200px wide, with 24px side padding (16px on phones). The hero is a centered oversized serif headline with a subhead and the call-to-action pill. Sections alternate between `canvas` and `fog` to create rhythm without strong contrast. Feature sections use a two-column layout from `md` and one column below it. Navigation is a single sticky top bar on `canvas` with a hairline `line` border below it: the logo left, the theme switch and the Account Corner right. Nothing scrolls sideways at 375px.
 
 ## Tailwind v4 setup
 
-`src/app/globals.css` holds the tokens. Colors are raw variables on `:root`, redefined for dark mode, and mapped into Tailwind with `@theme inline` so utilities follow the active value. `--font-source-serif` and `--font-inter` come from `next/font` in `src/app/layout.tsx`.
+`src/app/globals.css` holds the tokens. Each color is one variable on `:root` written as `light-dark(<light>, <dark>)`, and mapped into Tailwind with `@theme inline` so utilities follow the active value. `light-dark()` picks a side from `color-scheme`: `light dark` follows the system, and the theme switch's `data-theme` pins one side. No `dark:` variant is needed anywhere. `--font-source-serif` and `--font-inter` come from `next/font` in `src/app/layout.tsx`.
 
 ```css
 @import "tailwindcss";
@@ -183,27 +223,23 @@ The page is a centered column, at most 1200px wide, with 24px side padding (16px
 :root {
   color-scheme: light dark;
 
-  --canvas: #ffffff;
-  --fog: #fafafb;
-  --mist: #f2f2f3;
-  --line: #ececec;
-  --ink: #17191c;
-  --on-ink: #ffffff;
-  --muted: #666a74;
-  --accent: #fbe1d1;
-  --on-accent: #5d2a1a;
+  --canvas: light-dark(#ffffff, #111214);
+  --fog: light-dark(#fafafb, #16171a);
+  --mist: light-dark(#f2f2f3, #1d1e22);
+  --line: light-dark(#ececec, #2a2b30);
+  --ink: light-dark(#17191c, #ececed);
+  --on-ink: light-dark(#ffffff, #111214);
+  --muted: light-dark(#666a74, #9a9ea8);
+  --accent: light-dark(#fbe1d1, #3a2219);
+  --on-accent: light-dark(#5d2a1a, #fbe1d1);
+}
 
-  @variant dark {
-    --canvas: #111214;
-    --fog: #16171a;
-    --mist: #1d1e22;
-    --line: #2a2b30;
-    --ink: #ececed;
-    --on-ink: #111214;
-    --muted: #9a9ea8;
-    --accent: #3a2219;
-    --on-accent: #fbe1d1;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @theme inline {
