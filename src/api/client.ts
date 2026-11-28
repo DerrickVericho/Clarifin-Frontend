@@ -1,5 +1,8 @@
 const GENERIC_ERROR = "Something went wrong. Please try again.";
 
+// Well under Nginx's 60-second proxy timeout, so a hung backend ends in an error, not a long wait.
+const TIMEOUT_MS = 15_000;
+
 type ErrorEnvelope = { error: { code: string; message: string } };
 
 // A failed API call: the backend's error envelope, or a failure this client names itself.
@@ -33,7 +36,7 @@ function isErrorEnvelope(body: unknown): body is ErrorEnvelope {
 // Call the backend and return its JSON body; every failure becomes an ApiError.
 export async function api<T>(
   path: string,
-  init: { method?: "GET" | "POST"; body?: BodyInit } = {},
+  init: { method?: "GET" | "POST"; body?: BodyInit; timeoutMs?: number } = {},
 ): Promise<T> {
   const method = init.method ?? "GET";
 
@@ -43,8 +46,12 @@ export async function api<T>(
       method,
       body: init.body,
       headers: method === "GET" ? undefined : { "X-Clarifin-CSRF": "1" },
+      signal: AbortSignal.timeout(init.timeoutMs ?? TIMEOUT_MS),
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new ApiError(0, "TIMEOUT", "The server took too long to answer.");
+    }
     throw new ApiError(0, "NETWORK_ERROR", "The server could not be reached.");
   }
 

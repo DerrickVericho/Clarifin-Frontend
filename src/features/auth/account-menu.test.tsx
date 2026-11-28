@@ -56,6 +56,23 @@ it("offers sign-in back to the current page when signed out", async () => {
   );
 });
 
+it("asks /me once when signed out", async () => {
+  let calls = 0;
+  server.use(
+    http.get("/api/v1/auth/me", () => {
+      calls += 1;
+      return errorResponse(401, "UNAUTHENTICATED", "Missing credentials");
+    }),
+  );
+  const client = makeQueryClient();
+
+  renderMenu(client);
+
+  expect(await screen.findByRole("link", { name: "Sign in" })).toBeDefined();
+  await waitFor(() => expect(client.isFetching()).toBe(0));
+  expect(calls).toBe(1);
+});
+
 it("treats a failing /me as signed out, asking only once", async () => {
   let calls = 0;
   server.use(

@@ -30,9 +30,12 @@ export function makeQueryClient(): QueryClient {
     mutationCache: new MutationCache({ onError }),
     defaultOptions: {
       queries: {
-        // A 4xx will fail the same way again; anything else may be passing.
+        // A 4xx will fail the same way again and a timeout has already waited long enough;
+        // anything else may be passing.
         retry: (failureCount, error) =>
-          !isClientError(error) && failureCount < 3,
+          !isClientError(error) &&
+          !(error instanceof ApiError && error.code === "TIMEOUT") &&
+          failureCount < 3,
       },
     },
   });

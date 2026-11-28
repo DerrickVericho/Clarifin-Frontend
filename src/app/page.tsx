@@ -15,6 +15,9 @@ import {
   TrendingUp,
 } from "lucide-react";
 
+import { Suspense } from "react";
+
+import { LoginFailedNotice } from "@/features/auth/login-failed-notice";
 import { SignInLink } from "@/features/auth/sign-in-link";
 import { TiltCard } from "@/ui/tilt-card";
 
@@ -107,6 +110,10 @@ export default function Home() {
   return (
     <>
       <main>
+        {/* Reading search params suspends prerendering, so only the notice waits for the request. */}
+        <Suspense fallback={null}>
+          <LoginFailedNotice />
+        </Suspense>
         <section
           aria-labelledby="hero-title"
           className="mx-auto max-w-page px-4 py-16 text-center md:px-6 md:py-24"

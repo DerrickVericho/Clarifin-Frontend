@@ -8,7 +8,10 @@ import { makeQueryClient } from "@/api/query-client";
 
 import Home from "./page";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 // Render the page with a server-state cache, as the root layout provides.
 function renderHome(): void {

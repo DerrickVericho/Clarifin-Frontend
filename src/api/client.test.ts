@@ -1,3 +1,4 @@
+import { delay } from "msw";
 import { HttpResponse, http } from "msw/http";
 import { expect, it } from "vitest";
 
@@ -5,8 +6,13 @@ import { ApiError, api, errorText } from "./client";
 import { server } from "./mock-server";
 
 // Call the API and return the ApiError it rejects with.
-async function rejection(path: string): Promise<ApiError> {
-  const error: unknown = await api(path).catch((caught: unknown) => caught);
+async function rejection(
+  path: string,
+  init: Parameters<typeof api>[1] = {},
+): Promise<ApiError> {
+  const error: unknown = await api(path, init).catch(
+    (caught: unknown) => caught,
+  );
   if (!(error instanceof ApiError)) {
     throw new Error(`expected an ApiError, got ${String(error)}`);
   }
@@ -81,6 +87,14 @@ it("turns a dropped connection into NETWORK_ERROR", async () => {
   const { status, code } = await rejection("/api/v1/x");
 
   expect({ status, code }).toEqual({ status: 0, code: "NETWORK_ERROR" });
+});
+
+it("gives up on a request that takes too long as TIMEOUT", async () => {
+  server.use(http.get("/api/v1/x", () => delay("infinite")));
+
+  const { status, code } = await rejection("/api/v1/x", { timeoutMs: 10 });
+
+  expect({ status, code }).toEqual({ status: 0, code: "TIMEOUT" });
 });
 
 it("resolves a 204 to undefined", async () => {

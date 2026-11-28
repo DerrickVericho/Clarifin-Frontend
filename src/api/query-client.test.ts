@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
+import { delay } from "msw";
 import { http } from "msw/http";
 import { beforeEach, expect, it, vi } from "vitest";
 
@@ -55,6 +56,26 @@ it("retries a 5xx three times", async () => {
   await fetchX(makeQueryClient(), { retryDelay: 0 });
 
   expect(counter.calls).toBe(4);
+});
+
+it("does not retry a timeout", async () => {
+  let calls = 0;
+  server.use(
+    http.get("/api/v1/x", () => {
+      calls += 1;
+      return delay("infinite");
+    }),
+  );
+
+  await makeQueryClient()
+    .fetchQuery({
+      queryKey: ["x"],
+      queryFn: () => api("/api/v1/x", { timeoutMs: 10 }),
+      retryDelay: 0,
+    })
+    .catch(() => undefined);
+
+  expect(calls).toBe(1);
 });
 
 it("reports a 5xx with its request ID", async () => {

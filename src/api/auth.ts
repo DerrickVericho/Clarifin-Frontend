@@ -29,7 +29,10 @@ export function useMe() {
   return useQuery({
     queryKey: meKey,
     queryFn: getMe,
-    // Otherwise the sign-in link shown after a failed /me refetches on mount and loops back to the placeholder.
+    // A component mounting later, like the sign-in link that replaces the placeholder,
+    // reads the cache instead of asking again: a failed /me would loop, a 401 would repeat.
+    // Window focus still rechecks.
     retryOnMount: false,
+    refetchOnMount: false,
   });
 }
