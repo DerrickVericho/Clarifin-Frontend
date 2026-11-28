@@ -1,8 +1,10 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, Fragment, useId, useState } from "react";
 
+import { meKey } from "@/api/auth";
+import { ApiError, errorText } from "@/api/client";
 import {
   type IngestResult,
   MAX_UPLOAD_BYTES,
@@ -17,7 +19,16 @@ const COUNT = new Intl.NumberFormat("en");
 // The upload page for people who may upload: what to send, and the form that sends it.
 export function UploadForm() {
   const [file, setFile] = useState<File | null>(null);
-  const upload = useMutation({ mutationFn: uploadFiling });
+  const client = useQueryClient();
+  const upload = useMutation({
+    mutationFn: uploadFiling,
+    // The role may have changed since /me was read; once it no longer uploads, the gate hides the page.
+    onError: (error) => {
+      if (error instanceof ApiError && error.code === "FORBIDDEN") {
+        void client.invalidateQueries({ queryKey: meKey });
+      }
+    },
+  });
   const sizeErrorId = useId();
 
   const tooLarge = file !== null && file.size > MAX_UPLOAD_BYTES;
@@ -66,6 +77,14 @@ export function UploadForm() {
         >
           {upload.isPending ? "Uploading…" : "Upload"}
         </button>
+        {upload.isError && (
+          <p
+            role="alert"
+            className="rounded-2xl border border-line bg-fog px-4 py-3"
+          >
+            {errorText(upload.error)}
+          </p>
+        )}
       </form>
 
       {/* The live region is always there, so a screen reader announces the summary when it fills. */}

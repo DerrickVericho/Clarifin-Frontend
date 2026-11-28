@@ -1,15 +1,20 @@
+import * as Sentry from "@sentry/nextjs";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { delay } from "msw";
 import { HttpResponse, http } from "msw/http";
-import { expect, it } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 
 import { type IngestResult, MAX_UPLOAD_BYTES } from "@/api/filings";
-import { INGESTED, server } from "@/api/mock-server";
+import { errorResponse, INGESTED, server } from "@/api/mock-server";
 import { makeQueryClient } from "@/api/query-client";
 
 import { UploadForm } from "./upload-form";
+
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
+
+beforeEach(() => vi.clearAllMocks());
 
 function renderForm(): UserEvent {
   const user = userEvent.setup();
@@ -190,4 +195,69 @@ it("clears the last result when another file is chosen", async () => {
   await user.upload(screen.getByLabelText("Filing ZIP"), zip());
 
   expect(screen.queryByRole("heading", { name: "Filing stored" })).toBeNull();
+});
+
+it.each([
+  [400, "INVALID_ARCHIVE", "Archive contains a path outside the package"],
+  [400, "MISSING_DEI", "Package does not contain 1000000.html"],
+  [413, "UPLOAD_LIMIT_EXCEEDED", "Upload exceeds 26214400 bytes"],
+  [422, "INVALID_FILING", "Filing has no reporting period"],
+  [422, "REQUEST_VALIDATION_ERROR", "Request validation failed"],
+  [429, "RATE_LIMITED", "Too many requests"],
+] as const)("shows the API's message for a %s %s", async (status, code, message) => {
+  server.use(
+    http.post("/api/v1/filings", () => errorResponse(status, code, message)),
+  );
+  const user = renderForm();
+
+  await uploadZip(user);
+
+  expect((await screen.findByRole("alert")).textContent).toBe(message);
+  expect(Sentry.captureException).not.toHaveBeenCalled();
+});
+
+it("shows a generic message with the request ID when the server fails", async () => {
+  server.use(
+    http.post("/api/v1/filings", () =>
+      errorResponse(500, "INGEST_FAILED", "Ingest failed", "req-9"),
+    ),
+  );
+  const user = renderForm();
+
+  await uploadZip(user);
+
+  expect((await screen.findByRole("alert")).textContent).toBe(
+    "Something went wrong. Please try again. Request ID: req-9.",
+  );
+  expect(Sentry.captureException).toHaveBeenCalledTimes(1);
+});
+
+it("shows a generic message when the server cannot be reached", async () => {
+  server.use(http.post("/api/v1/filings", () => HttpResponse.error()));
+  const user = renderForm();
+
+  await uploadZip(user);
+
+  expect((await screen.findByRole("alert")).textContent).toBe(
+    "Something went wrong. Please try again.",
+  );
+});
+
+it("clears the error when another file is chosen", async () => {
+  server.use(
+    http.post("/api/v1/filings", () =>
+      errorResponse(
+        400,
+        "INVALID_ARCHIVE",
+        "Archive contains a path outside the package",
+      ),
+    ),
+  );
+  const user = renderForm();
+  await uploadZip(user);
+  await screen.findByRole("alert");
+
+  await user.upload(screen.getByLabelText("Filing ZIP"), zip());
+
+  expect(screen.queryByRole("alert")).toBeNull();
 });
