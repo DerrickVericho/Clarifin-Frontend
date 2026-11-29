@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Source_Serif_4 } from "next/font/google";
 
 import { AccountMenu } from "@/features/auth/account-menu";
+import { UploadLink } from "@/features/upload/upload-link";
 import { SiteHeader } from "@/ui/site-header";
 import "./globals.css";
 import { Providers } from "./providers";
@@ -40,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="bg-canvas text-ink font-sans antialiased">
         <Providers>
-          <SiteHeader account={<AccountMenu />} />
+          <SiteHeader nav={<UploadLink />} account={<AccountMenu />} />
           {children}
         </Providers>
       </body>

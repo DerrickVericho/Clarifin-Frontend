@@ -2,8 +2,14 @@ import type { ReactNode } from "react";
 
 import { ThemeToggle } from "./theme-toggle";
 
-// Site-wide top bar: logo left, page links centre (none yet), theme and the account slot right.
-export function SiteHeader({ account }: { account: ReactNode }) {
+// Site-wide top bar: logo left, the nav slot centre, theme and the account slot right.
+export function SiteHeader({
+  nav,
+  account,
+}: {
+  nav: ReactNode;
+  account: ReactNode;
+}) {
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-canvas">
       <div className="mx-auto grid h-16 max-w-page grid-cols-[1fr_auto_1fr] items-center px-4 md:px-6">
@@ -13,8 +19,8 @@ export function SiteHeader({ account }: { account: ReactNode }) {
         >
           Clarifin
         </a>
-        {/* ponytail: reserved for page links; becomes <nav aria-label="Main"> when the first one arrives */}
-        <div />
+        {/* The cell stays when nav renders nothing, so the right group keeps its column. */}
+        <div>{nav}</div>
         <div className="flex items-center gap-2 justify-self-end">
           <ThemeToggle />
           {account}

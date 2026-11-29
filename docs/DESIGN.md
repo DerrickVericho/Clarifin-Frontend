@@ -1,7 +1,11 @@
 # Clarifin — Design System
 > serif analytics on warm paper
 
-**Theme:** System, Light or Dark. System follows `prefers-color-scheme`. The header's theme switch cycles System → Light → Dark; Light or Dark is saved in `localStorage` as `theme` and set as `data-theme` on `<html>` by an inline script before the first paint, so the page never flashes the wrong theme.
+**Status:** tentative. The UI and UX will change a lot, and this guide changes with them.
+
+**How to use it:** this is the style guide agents build from: tokens, the shared building blocks, and the rules. It is not a catalogue of pages; what one page shows and how it behaves lives in its code and tests. Build a new screen from the blocks below. Add a block here only when a second screen needs it, and describe it without naming a page.
+
+**Theme:** System, Light or Dark, chosen with the header's theme switch. System follows `prefers-color-scheme`, and the page never flashes the wrong theme on load.
 
 Adapted from a style reference of Steep's marketing site. Measurements are normalized; roles and recommendations are interpreted. The dark palette, the accessibility rules and the responsive rules are Clarifin's own.
 
@@ -102,12 +106,12 @@ No background or border, `text-ink`, Inter 16px weight 400. The arrow (→) is p
 ### Nav Link
 **Role:** Top navigation items
 
-No background or border, `text-ink`, Inter 16px weight 400. Sits in a transparent top bar with the logo left and the sign-in action right.
+No background or border, `text-ink`, Inter 16px weight 400. Page links sit in the header's centre, inside `<nav aria-label="Main">`.
 
 ### Neutral Card
 **Role:** Feature blocks and content containers
 
-`bg-mist rounded-3xl`, no shadow, no border, padding 32px 20px. Title in `text-subheading` weight 500, body in `text-body`.
+`bg-mist rounded-3xl`, no shadow, no border, padded within the card range (`p-5` to `p-10`). Title in `text-subheading` weight 500, body in `text-body`.
 
 ### Accent Card
 **Role:** The page's one editorial callout
@@ -134,26 +138,20 @@ No background, no border, `text-caption text-muted`. Typographic, not a badge.
 
 `size-10 rounded-full text-ink hover:bg-mist`, the icon at `size-5`. Its `aria-label` names the action and the current state ("Switch theme (current: dark)").
 
-### Account Corner
-**Role:** The right end of the header: who is signed in
+### Alert Box
+**Role:** A message about something that just failed or happened
 
-Three states, in the same spot:
+`rounded-2xl border border-line bg-fog px-4 py-3`, `role="alert"`, the text left. A small "Dismiss" text button sits right when the message outlives the action that caused it. Floating over the header instead of in the page flow, it is `bg-canvas p-3 text-caption`. A 4xx shows the API's message; anything else shows the generic message with the request ID when there is one.
 
-- **Checking:** while `/me` loads, a `bg-mist` pill the size of the Sign in pill (`h-9 w-20`), named "Checking sign-in" for screen readers. A signed-in person never sees "Sign in" flash.
-- **Signed out**, or `/me` failed: the small filled pill "Sign in".
-- **Signed in:** a small ghost pill "Sign out", then the person's Google profile photo on the far right, 32px and fully round. Without a photo, or when it fails to load, the Lucide `CircleUser` icon takes its place. The email and the role never show on screen; the email is only in the photo's accessible name ("Signed in as …").
+### Form Field
+**Role:** One input and its label
 
-If sign-out fails, a caption opens below the header's right edge: `rounded-2xl border border-line bg-canvas p-3 text-caption`, `role="alert"`.
+The label above the control; the control `rounded-2xl border border-line bg-canvas` with the focus ring. A message about the value sits below it in `text-caption`, linked by `aria-describedby` while the control is `aria-invalid`. A control that is sending is disabled.
 
-### Notice
-**Role:** A message about something that just happened, at the top of the page (a refused sign-in)
+### Placeholder
+**Role:** Space held for data that is still loading
 
-`rounded-2xl border border-line bg-fog px-4 py-3`, `role="alert"`, the text left and a small "Dismiss" text button right. Dismissing hides it for this visit and leaves the URL as it is.
-
-### Status Page
-**Role:** The error and not-found pages
-
-Laid out like a short hero: a centered `h1`, one `text-body-lg text-muted` sentence, and one filled pill ("Try again" or "Back to the home page").
+A `bg-mist` block the size and radius of what will replace it, as an `<output>` with an `aria-label` that says what is loading. Nothing jumps when the data arrives, and no state flashes before the real one.
 
 ## Accessibility
 
@@ -170,11 +168,9 @@ Lucide (`lucide-react`), outline only, `strokeWidth={1.5}`. `size-5` inside butt
 
 Motion explains structure; it never decorates. All of it lives in `globals.css` as `@utility` classes wrapped in `@media (prefers-reduced-motion: no-preference)`, so reduced motion turns it off without extra code.
 
-| Name | Where | What it does |
-|---|---|---|
-| Step wave (`step-light`, `step-progress`) | How it works | The six steps light up in turn (`accent` surface, lifted 4px) on a 6s loop, with a progress bar that fills and fades. Each step starts 0.5s after the previous one. |
-| Scroll-in cards (`card-in`) | What's in a report | Cards rise and turn upright as they scroll into view, driven by `animation-timeline: view()`. Browsers without scroll timelines show them still. |
-| Hover tilt (`TiltCard`) | Report cards | A card leans toward the mouse, at most 10°, and settles on leave. Mouse only: touch and reduced motion keep it still. |
+- A browser without the feature an effect needs (scroll timelines, say) shows the element still.
+- Hover effects are for the mouse only; touch keeps the element still.
+- Movement stays small: a lift of a few pixels, a tilt of at most 10°.
 
 ## Do's and Don'ts
 
@@ -207,82 +203,12 @@ Motion explains structure; it never decorates. All of it lives in `globals.css` 
 
 ## Imagery
 
-Product-first, not lifestyle: floating fragments of Clarifin's own screens around editorial headlines. No photography, no illustration, no abstract graphics. The one photograph is the signed-in person's own Google profile photo in the Account Corner. Whether a 3D hero scene joins this system is decided once the first UI exists; until then the hero is text only.
+Product-first, not lifestyle: floating fragments of Clarifin's own screens around editorial headlines. No photography, no illustration, no abstract graphics. The one photograph is the signed-in person's own Google profile photo in the header. Whether a 3D hero scene joins this system is decided once the first UI exists; until then the hero is text only.
 
 ## Layout
 
-The page is a centered column, at most 1200px wide, with 24px side padding (16px on phones). The hero is a centered oversized serif headline with a subhead and the call-to-action pill. Sections alternate between `canvas` and `fog` to create rhythm without strong contrast. Feature sections use a two-column layout from `md` and one column below it. Navigation is a single sticky top bar on `canvas` with a hairline `line` border below it: the logo left, the theme switch and the Account Corner right. Nothing scrolls sideways at 375px.
+The page is a centered column, at most 1200px wide, with 24px side padding (16px on phones). The hero is a centered oversized serif headline with a subhead and the call-to-action pill. Sections alternate between `canvas` and `fog` to create rhythm without strong contrast. Feature sections use a two-column layout from `md` and one column below it. Navigation is a single sticky top bar on `canvas` with a hairline `line` border below it: the logo left, page links centre, and the theme switch and the account controls right. Nothing scrolls sideways at 375px.
 
 ## Tailwind v4 setup
 
-`src/app/globals.css` holds the tokens. Each color is one variable on `:root` written as `light-dark(<light>, <dark>)`, and mapped into Tailwind with `@theme inline` so utilities follow the active value. `light-dark()` picks a side from `color-scheme`: `light dark` follows the system, and the theme switch's `data-theme` pins one side. No `dark:` variant is needed anywhere. `--font-source-serif` and `--font-inter` come from `next/font` in `src/app/layout.tsx`.
-
-```css
-@import "tailwindcss";
-
-:root {
-  color-scheme: light dark;
-
-  --canvas: light-dark(#ffffff, #111214);
-  --fog: light-dark(#fafafb, #16171a);
-  --mist: light-dark(#f2f2f3, #1d1e22);
-  --line: light-dark(#ececec, #2a2b30);
-  --ink: light-dark(#17191c, #ececed);
-  --on-ink: light-dark(#ffffff, #111214);
-  --muted: light-dark(#666a74, #9a9ea8);
-  --accent: light-dark(#fbe1d1, #3a2219);
-  --on-accent: light-dark(#5d2a1a, #fbe1d1);
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-}
-
-@theme inline {
-  --color-canvas: var(--canvas);
-  --color-fog: var(--fog);
-  --color-mist: var(--mist);
-  --color-line: var(--line);
-  --color-ink: var(--ink);
-  --color-on-ink: var(--on-ink);
-  --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-on-accent: var(--on-accent);
-
-  --font-display: var(--font-source-serif);
-  --font-sans: var(--font-inter);
-}
-
-@theme {
-  --text-caption: 0.9375rem;
-  --text-caption--line-height: 1.5;
-  --text-body: 1.0625rem;
-  --text-body--line-height: 1.35;
-  --text-body-lg: 1.25rem;
-  --text-body-lg--line-height: 1.35;
-  --text-subheading: 1.375rem;
-  --text-subheading--line-height: 1.5;
-  --text-heading-sm: 1.625rem;
-  --text-heading-sm--line-height: 1.18;
-  --text-heading-sm--letter-spacing: -0.009em;
-  --text-heading-xs: 2rem;
-  --text-heading-xs--line-height: 1.25;
-  --text-heading-xs--letter-spacing: -0.01em;
-  --text-heading: 2.75rem;
-  --text-heading--line-height: 1.3;
-  --text-heading--letter-spacing: -0.015em;
-  --text-heading-lg: 4rem;
-  --text-heading-lg--line-height: 1.3;
-  --text-heading-lg--letter-spacing: -0.015em;
-  --text-display: 5.625rem;
-  --text-display--line-height: 1.3;
-  --text-display--letter-spacing: -0.025em;
-
-  --container-page: 75rem;
-  --radius-artifact: 1.25rem;
-}
-```
+`src/app/globals.css` holds the tokens. Each color is one variable on `:root` written as `light-dark(<light>, <dark>)`, and mapped into Tailwind with `@theme inline` so utilities follow the active value. `light-dark()` picks a side from `color-scheme`: `light dark` follows the system, and the theme switch's `data-theme` pins one side. No `dark:` variant is needed anywhere. `--font-source-serif` and `--font-inter` come from `next/font` in `src/app/layout.tsx`. When this guide and `globals.css` disagree on a value, `globals.css` wins and this guide is corrected.

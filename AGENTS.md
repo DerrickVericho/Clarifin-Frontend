@@ -19,7 +19,7 @@ here, and its closest backend equivalent. Keep that explanation out of code comm
 | `PLAN.md` | Phases, decisions, and what is done. Local only: git-ignored, like `docs/superpowers/` |
 | `../Clarifin/docs/API.md` | The HTTP contract: endpoints, auth, CSRF, error envelope. Wins over anything here |
 | `src/api/schema.d.ts` | Generated from the backend's OpenAPI; never edited by hand |
-| `docs/DESIGN.md` | Visual tokens, components and layout rules. Components use its tokens, never a hex value |
+| `docs/DESIGN.md` | Tentative style guide: tokens, shared building blocks and style rules, not a catalogue of pages. Components use its tokens, never a hex value |
 
 All project documents and agent rules, including this file, are working agreements. They change
 when context and needs justify it. Update them alongside the code; never let code and documents
@@ -81,6 +81,7 @@ src/
   app/                        routes only: layouts, pages, error, loading and not-found files; no fetch calls
   features/<x>/               components and hooks of one feature (auth, upload, landing)
     auth/                     sign-in link, the header's account corner, the failed sign-in notice
+    upload/                   the upload page's gate, form and the header's Upload link
   api/                        client.ts, generated schema.d.ts, one module per backend feature
   ui/                         presentational components shared across features; no API calls
   instrumentation.ts          Sentry on the server: register() and onRequestError
@@ -134,6 +135,7 @@ then its file starts with `"use client"`, kept as deep in the tree as possible.
   until Playwright arrives (PLAN Phase 6).
 - Mock the network at the HTTP boundary with MSW, typing payloads with the generated schema.
   Never mock this app's own modules.
+- `vitest.setup.ts` swaps jsdom's `FormData` and `File` for Node's, so uploads reach MSW.
 - Every behaviour has a test: each state a component renders (loading, success, each error code
   it handles) and each branch in `api/`. A bug fix starts with a failing test that reproduces it.
 - Never delete, skip or loosen a failing test to make the suite pass.
@@ -151,6 +153,14 @@ then its file starts with `"use client"`, kept as deep in the tree as possible.
 `PLAN.md` is updated if a decision or phase changed.
 
 ## Working as an agent
+
+**Tick plans as work lands.** A plan in `docs/superpowers/plans/` lists its tasks under
+Progress and each task's steps as `- [ ]`. Tick a step (`- [x]`) in the same turn its result is
+confirmed: the test failed or passed as the step says, the command printed what it should. Never
+tick in a batch at the end, and never tick a step that was skipped, failed or only partly done;
+leave it open and say why. A step the owner does (review, commit, a check in their own browser)
+is ticked when the owner confirms it. A task is ticked under Progress once every step under it
+is.
 
 **Proceed without asking:** writing and editing code and tests, running the commands above,
 fixing errors, refactoring that keeps behaviour unchanged.
