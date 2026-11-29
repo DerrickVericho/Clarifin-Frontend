@@ -1,7 +1,7 @@
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
-// The "Page not found" Status Page, for unknown addresses and pages this person may not see.
+// The "Page not found" page, for unknown addresses and pages this person may not see.
 export function NotFoundPage() {
   return (
     <main className="mx-auto max-w-page px-4 py-16 text-center md:px-6 md:py-24">
