@@ -8,7 +8,11 @@ export async function register(): Promise<void> {
     return;
   }
 
-  Sentry.init(sentryOptions);
+  // Answers the browser's tunnel path before the app and forwards only envelopes for our own DSN.
+  Sentry.init({
+    ...sentryOptions,
+    integrations: [Sentry.serveTunnelIntegration()],
+  });
 }
 
 // Reports errors thrown while Next.js renders a page or handles a request.
