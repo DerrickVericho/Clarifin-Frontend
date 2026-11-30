@@ -30,8 +30,13 @@ const nextConfig: NextConfig = {
   },
 };
 
+// The plugin reads SENTRY_RELEASE, SENTRY_ORG, SENTRY_PROJECT and SENTRY_AUTH_TOKEN itself. Source maps are made
+// only when a token is present (the container build), then deleted after the upload so they are never served.
 export default withSentryConfig(nextConfig, {
-  sourcemaps: { disable: true },
+  sourcemaps: {
+    disable: !process.env.SENTRY_AUTH_TOKEN,
+    deleteSourcemapsAfterUpload: true,
+  },
   telemetry: false,
   silent: true,
 });
