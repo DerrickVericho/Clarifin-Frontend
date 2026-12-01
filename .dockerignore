@@ -4,6 +4,7 @@ node_modules
 
 # Secrets never enter the build context.
 .env*
+secrets/
 
 .git
 .superpowers

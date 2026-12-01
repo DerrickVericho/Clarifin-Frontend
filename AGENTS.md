@@ -37,8 +37,11 @@ npm run lint         # Biome: lint and format check
 npm run format       # Biome: rewrite formatting
 npm test             # Vitest, single run
 npm run build        # standalone Node server in .next/standalone; pages that read no request data are prerendered
-docker compose up -d --build   # production container behind the backend's Nginx on :8080; start ../Clarifin's Compose first
+SENTRY_RELEASE=$(git rev-parse HEAD) docker compose up -d --build   # production container behind the backend's Nginx on :8080; start ../Clarifin's Compose first
 ```
+
+The container build needs the file `secrets/sentry_auth_token` (git-ignored). With a token it uploads
+source maps for the release; an empty file builds without them.
 
 | Here | Backend equivalent |
 |---|---|
@@ -118,7 +121,8 @@ then its file starts with `"use client"`, kept as deep in the tree as possible.
    page that uses it, after the text has painted, with a static fallback.
 8. **No secrets in the bundle.** Every `NEXT_PUBLIC_*` variable is inlined into the bundle at build
    time and ships to every visitor. The Sentry DSN is public by design; the Sentry auth token is a
-   build secret and never `NEXT_PUBLIC_*`.
+   build secret and never `NEXT_PUBLIC_*`: it lives in `secrets/sentry_auth_token` and reaches the
+   container build as a BuildKit secret, never as a build argument or in `.env`.
 9. **One-line comment on every exported function**, saying its task. Design reasoning goes in
    `PLAN.md`.
 10. **Minimal and cohesive.** No abstraction, wrapper or file without a current need. Use blank

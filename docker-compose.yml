@@ -2,7 +2,17 @@ name: clarifin-frontend
 
 services:
   frontend:
-    build: .
+    # Values come from .env, and SENTRY_RELEASE from the shell; empty ones build without Sentry.
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+        SENTRY_ORG: ${SENTRY_ORG:-}
+        SENTRY_PROJECT: ${SENTRY_PROJECT:-}
+        SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+      secrets:
+        - sentry_auth_token
+
     image: clarifin-frontend:local
     container_name: clarifin-frontend
     restart: unless-stopped
@@ -24,3 +34,7 @@ networks:
   edge:
     name: clarifin-edge
     external: true
+
+secrets:
+  sentry_auth_token:
+    file: ./secrets/sentry_auth_token
